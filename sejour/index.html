@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d5f8a">
+<meta name="theme-color" content="#a9d3ee" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#081422" media="(prefers-color-scheme:dark)">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,8 +14,11 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Notre séjour</title>
 <style>
-:root{--bg:#f1f5f8;--card:#fff;--ink:#17242e;--muted:#5b6b78;--line:#d8e1e8;--accent:#1d5f8a;--on:#fff;--soft:#e2eef6;--free:#8a4b08;--danger:#b3392c}
-@media (prefers-color-scheme:dark){:root{--bg:#10171d;--card:#18222a;--ink:#e6edf2;--muted:#94a5b2;--line:#2a3843;--accent:#7cbce6;--on:#0d1a24;--soft:#1d3342;--free:#edb26c;--danger:#f08a7e}}
+/* Décor : matin d'hiver en clair, nuit étoilée au chalet en sombre. */
+:root{--bg:#e3eef6;--card:#fff;--ink:#12293a;--muted:#4f6474;--line:#d3e1eb;--accent:#17598a;--on:#fff;--soft:#dcecf7;--free:#8a4b08;--danger:#b3392c;
+  --ice:#cfe4f2;--snow:#fff;--snowline:#b3d0e3;--sky1:#a9d3ee;--sky2:#dcecf5;--sky3:#fbe3d3;--m1:#a5c3d9;--m2:#7da5c2;--cap:#fff;--pine:#1f5a56;--wood:#8a4f2c;--win:#ffd98a;--sun:#fff3d6;--star:0;--jacket:#d9432f}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a26;--card:#162635;--ink:#e8f1f7;--muted:#9db1c1;--line:#273b4c;--accent:#86c6ee;--on:#0a1824;--soft:#1e3a50;--free:#edb26c;--danger:#f08a7e;
+  --ice:#1d3549;--snow:#d3e4f0;--snowline:#7f9db3;--sky1:#081422;--sky2:#14304a;--sky3:#2c4c68;--m1:#28465f;--m2:#1c3549;--cap:#a9c4d8;--pine:#0b2a30;--wood:#4a2d1d;--win:#ffcf6b;--sun:#f2f0df;--star:1;--jacket:#f0624c}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:90px}
@@ -23,11 +27,20 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 .wrap{max-width:640px;margin:0 auto}
-header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
-.top{display:flex;align-items:center;gap:8px}
-h1{flex:1;min-width:0;margin:0;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
-.icon{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;height:44px;padding:0 12px;flex:none}
-.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin:6px 0 8px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 55%,var(--sky3));padding:calc(env(safe-area-inset-top) + 12px) 14px 0}
+.hero>svg{position:absolute;left:0;bottom:0;width:100%;height:190px}
+.hero .in{position:relative;z-index:1;min-height:218px;display:flex;flex-direction:column}
+.top{display:flex;align-items:flex-start;gap:8px;padding-bottom:128px}
+h1{flex:1;min-width:0;margin:0;font:700 25px/1.12 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
+#skier.on{transition:transform .9s cubic-bezier(.3,.1,.2,1)}
+/* neige : un motif de 240 px qui descend en boucle */
+.flakes{position:absolute;inset:-240px 0 0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='%23fff'%3E%3Ccircle cx='86' cy='42' r='2'/%3E%3Ccircle cx='170' cy='16' r='1'/%3E%3Ccircle cx='214' cy='141' r='1'/%3E%3Ccircle cx='97' cy='153' r='1'/%3E%3Ccircle cx='236' cy='133' r='1.3'/%3E%3Ccircle cx='13' cy='26' r='2'/%3E%3Ccircle cx='111' cy='21' r='1.3'/%3E%3Ccircle cx='27' cy='145' r='2'/%3E%3Ccircle cx='19' cy='215' r='2.4'/%3E%3Ccircle cx='35' cy='61' r='2.4'/%3E%3Ccircle cx='19' cy='151' r='2.4'/%3E%3Ccircle cx='105' cy='16' r='1.3'/%3E%3Ccircle cx='15' cy='146' r='1.3'/%3E%3Ccircle cx='78' cy='111' r='1.3'/%3E%3Ccircle cx='142' cy='34' r='2.4'/%3E%3Ccircle cx='82' cy='147' r='1.3'/%3E%3Ccircle cx='30' cy='152' r='2.4'/%3E%3Ccircle cx='167' cy='52' r='1.6'/%3E%3Ccircle cx='28' cy='144' r='1'/%3E%3Ccircle cx='148' cy='19' r='2.4'/%3E%3Ccircle cx='56' cy='131' r='2.4'/%3E%3Ccircle cx='113' cy='202' r='1.6'/%3E%3Ccircle cx='123' cy='153' r='2'/%3E%3Ccircle cx='96' cy='80' r='1.3'/%3E%3Ccircle cx='207' cy='50' r='1.3'/%3E%3Ccircle cx='24' cy='151' r='1.6'/%3E%3Ccircle cx='138' cy='130' r='1.6'/%3E%3Ccircle cx='190' cy='118' r='1.6'/%3E%3Ccircle cx='159' cy='22' r='1'/%3E%3Ccircle cx='135' cy='111' r='1.3'/%3E%3Ccircle cx='197' cy='91' r='1.3'/%3E%3Ccircle cx='129' cy='111' r='1'/%3E%3Ccircle cx='175' cy='23' r='2.4'/%3E%3Ccircle cx='150' cy='206' r='1.6'/%3E%3C/svg%3E");opacity:.75;animation:snow 16s linear infinite}
+@keyframes snow{to{transform:translateY(240px)}}
+@media (prefers-reduced-motion:reduce){.flakes{animation:none}#skier.on{transition:none}}
+#bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 14px 10px}
+.icon{border:0;background:var(--card);border-radius:10px;min-width:44px;height:44px;padding:0 12px;flex:none}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--ink);padding-bottom:6px;margin-top:auto}
+#count{font-weight:600}
 #sync.err{color:var(--free)}
 .tabs{display:flex;gap:6px}
 .tabs button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600}
@@ -35,9 +48,14 @@ h1{flex:1;min-width:0;margin:0;font-size:20px;line-height:1.2;overflow-wrap:anyw
 .filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}
 .filters button{flex:none;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 13px;font-size:14px}
 .filters button.on{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
-main{padding:12px}
+main{padding:14px 12px}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
-.sh{display:flex;align-items:center;padding-left:14px}
+.sh{position:relative;display:flex;align-items:center;padding:12px 0 0 14px;background:var(--ice)}
+/* bourrelet de neige en haut de chaque rubrique */
+.sh::before,.sh::after{content:"";position:absolute;left:0;right:0;top:0;height:15px;background:var(--snow);-webkit-mask:var(--drift) 0 0/120px 15px repeat-x;mask:var(--drift) 0 0/120px 15px repeat-x}
+.sh::before{background:var(--snowline);top:1.5px}
+.sec{--drift:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 15'%3E%3Cpath d='M0 0H120V7C112 7 110 12 101 12S90 6 82 6 72 14 61 14 48 7 40 7 31 11 23 11 10 7 0 7Z'/%3E%3C/svg%3E")}
+.sec:nth-of-type(even) .sh::before,.sec:nth-of-type(even) .sh::after{-webkit-mask-position-x:-47px;mask-position-x:-47px}
 .sh h2{flex:1;min-width:0;margin:0;font-size:16px;overflow-wrap:anywhere}
 .sh .n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .edit{border:0;background:none;color:var(--muted);width:44px;height:48px;font-size:18px;flex:none}
@@ -78,12 +96,31 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
-<header id="head" hidden><div class="wrap">
-  <div class="top"><h1 id="title"></h1><button class="icon" id="shareBtn">Inviter</button><button class="icon" id="menuBtn" aria-label="Menu">⋯</button></div>
-  <div class="meta"><span id="count"></span><span id="sync" role="status"></span></div>
-  <div class="tabs"><button data-tab="todo">🎒 À prévoir</button><button data-tab="menu">🍽 Menus</button></div>
+<header class="hero wrap">
+  <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#fff" style="opacity:var(--star)"><circle cx="30" cy="20" r="1.2"/><circle cx="88" cy="40" r="1"/><circle cx="150" cy="14" r="1.3"/><circle cx="214" cy="34" r="1"/><circle cx="262" cy="10" r="1.2"/><circle cx="372" cy="50" r="1.1"/></g>
+    <circle cx="322" cy="46" r="17" fill="var(--sun)"/>
+    <path fill="var(--m1)" d="M0 122 48 74l26 22 50-58 44 48 30-26 48 46 44-52 52 54 26-20 32 30v72H0Z"/>
+    <path fill="var(--cap)" d="m124 38 26 28-11-2-8 10-10-9-9 7-8-11ZM290 54l24 25-10-1-8 8-9-8-9 5-9-7ZM48 74l14 12-8 0-7 7-6-6-9 3Z"/>
+    <path fill="var(--m2)" d="M0 150 40 116l38 24 46-44 52 44 40-28 50 34 52-40 46 36 36-20v68H0Z"/>
+    <path fill="var(--cap)" d="m124 96 21 18-10-1-7 8-9-7-9 5-6-5ZM318 106l18 14-9 0-6 6-8-6-9 4-5-3Z"/>
+    <g fill="var(--pine)"><path id="pin" d="m0-34 9 14H5l8 12H7l9 13h-32L-7-8h-6l8-12h-4Z" transform="translate(28 124)"/><use href="#pin" transform="translate(30 12) scale(.8)"/><use href="#pin" transform="translate(212 34) scale(.78)"/><use href="#pin" transform="translate(228 28)"/><use href="#pin" transform="translate(258 42) scale(.86)"/></g>
+    <g transform="translate(344 134)"><path fill="var(--wood)" d="M-20 0h40v28h-40Z"/><path fill="var(--win)" d="M-12 7h9v9h-9ZM4 7h9v9H4Z"/><path fill="var(--wood)" d="M10-24h7v20h-7Z"/><path fill="var(--cap)" d="M0-20 29 3l-3 5L0-12-26 8l-3-5Z"/></g>
+    <path fill="var(--bg)" d="M0 122C70 122 110 134 170 146S300 164 400 164V190H0Z"/>
+    <path id="piste" fill="none" stroke="var(--snowline)" stroke-width="2" stroke-dasharray="5 5" d="M22 122C80 124 112 135 170 146S300 164 372 164"/>
+    <path stroke="var(--ink)" stroke-width="2" d="M376 165V139"/><path fill="var(--jacket)" d="m377 139 14 5-14 6Z"/>
+    <g id="skier" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--ink)" stroke-width="2.4" d="M-13 0H12q4 0 5-3"/><path stroke="var(--ink)" stroke-width="4" d="m-2-2 5-6-6-5"/><path stroke="var(--jacket)" stroke-width="6" d="m-3-14 6-6"/><path stroke="var(--ink)" stroke-width="1.6" d="m4-17 6 4M10-13-8-5"/><circle cx="7" cy="-25" r="4" fill="var(--jacket)"/></g>
+  </svg>
+  <div class="flakes" aria-hidden="true"></div>
+  <div class="in">
+    <div class="top"><h1 id="title">Notre séjour</h1><button class="icon trip" id="shareBtn">Inviter</button><button class="icon trip" id="menuBtn" aria-label="Menu">⋯</button></div>
+    <div class="meta"><span id="count"></span><span id="sync" role="status"></span></div>
+  </div>
+</header>
+<div id="bar" class="wrap" hidden>
+  <div class="tabs"><button data-tab="todo">🎿 À prévoir</button><button data-tab="menu">🍲 Menus</button></div>
   <div class="filters" id="filters"></div>
-</div></header>
+</div>
 <main class="wrap"><div id="view"></div></main>
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
 <div id="toast" role="status" hidden><span id="toastMsg"></span><button id="undo">Annuler</button></div>
@@ -204,14 +241,18 @@ const people = () => [...new Map(alive(doc.items).flatMap(i => names(i.who)).con
 const FILTERS = {all:["Tout", () => true], left:["Reste à faire", i => !i.done], free:["Sans personne", i => !i.who && !i.done], mine:["Pour moi", isMine]};
 
 function render(){
-  $("head").hidden = !doc;
+  $("bar").hidden = !doc;
+  document.querySelectorAll(".trip").forEach(b => b.hidden = !doc);
+  if(!doc){ $("title").textContent = "Notre séjour"; $("count").textContent = ""; ski(0); }
   document.title = doc ? title() : "Notre séjour";
   if(!tripId) return renderHome();
   if(!doc){ $("view").innerHTML = missing ? `<div class="empty"><p>Ce séjour est introuvable. Le lien est peut-être incomplet.</p><button class="btn go" data-act="home">Retour à l'accueil</button></div>` : `<div class="empty">Chargement du séjour…<br><span id="loadErr"></span></div>`; return; }
   const secs = alive(doc.secs), kindOf = Object.fromEntries(secs.map(s => [s.id, s.kind])), items = alive(doc.items).filter(i => kindOf[i.sec]);
   const todo = items.filter(i => kindOf[i.sec] === "todo"), here = items.filter(i => kindOf[i.sec] === tab);
-  $("title").textContent = title();
-  $("count").textContent = `${todo.filter(i => i.done).length} / ${todo.length} prêts`;
+  $("title").textContent = title().replace(/(\d)-(?=\d)/g, "$1\u2011"); // « 3-6 » ne se coupe pas
+  const nb = todo.filter(i => i.done).length;
+  $("count").textContent = todo.length && nb === todo.length ? "Tout est prêt, bonne glisse !" : `${nb} / ${todo.length} prêts`;
+  ski(todo.length ? nb / todo.length : 0);
   document.querySelectorAll("[data-tab]").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-pressed", b.dataset.tab === tab); });
   const keys = tab === "menu" ? ["all","free","mine"] : ["all","left","free","mine"];
   if(!keys.includes(filter)) filter = "all";
@@ -231,6 +272,12 @@ function render(){
   if(filter === "all") h += `<button class="btn" data-act="newSec">➕ Nouvelle rubrique</button>`;
   $("view").innerHTML = h;
 }
+/* Le skieur descend la piste à mesure que les choses sont prêtes. */
+function ski(r){
+  const p = $("piste"), L = p.getTotalLength(), a = p.getPointAtLength(L*r), k = Math.min(L - 4, L*r), b = p.getPointAtLength(k), c = p.getPointAtLength(k + 4);
+  requestAnimationFrame(() => $("skier").classList.add("on")); // pas d'animation au premier affichage
+  $("skier").style.transform = `translate(${a.x}px,${a.y - 1}px) rotate(${Math.atan2(c.y - b.y, c.x - b.x)}rad)`;
+}
 function row(i){
   const id = esc(i.id), menu = tab === "menu";
   let t = esc(i.t);
@@ -241,7 +288,7 @@ function row(i){
 }
 function renderHome(){
   const trips = Object.entries(prefs.trips);
-  $("view").innerHTML = `<h1 style="margin:12px 2px 4px">🏔 Organiser un séjour</h1>
+  $("view").innerHTML = `<h2 style="margin:6px 2px 4px;font-size:20px">Organiser un séjour</h2>
     <p style="margin:0 2px 14px;color:var(--muted)">Colle ta liste : elle devient une page à partager où chacun dit ce qu'il apporte et coche ce qui est prêt.</p>
     ${trips.map(([id,t]) => `<button class="btn" data-open="${esc(id)}">📂 ${esc(t)}</button>`).join("")}
     <label class="lbl" for="src">Ta liste (titre, rubriques, puis un élément par ligne)</label>
