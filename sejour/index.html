@@ -10,6 +10,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Séjour">
 <link rel="manifest" href="manifest.json">
+<script>
+/* iPhone/iPad : sans manifeste, l'icône ajoutée rouvre exactement l'adresse affichée, donc le bon séjour (#s=…). */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+if(IOS) document.querySelector('link[rel="manifest"]').remove();
+</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Notre séjour</title>
@@ -83,6 +88,13 @@ main{padding:14px 12px}
 .f{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px}
 textarea.f{height:230px}
 .lbl{display:block;font-size:14px;color:var(--muted);margin:10px 2px 4px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:10px 0 10px 42px;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:15px}
+.steps small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.ic{display:inline-grid;place-items:center;vertical-align:-7px;width:28px;height:28px;border-radius:7px;background:var(--soft);color:var(--accent);font-weight:700}
+.ic svg{width:19px;height:19px}
+.banner .x{border:0;background:none;width:44px;height:44px;margin:0 -8px 0 -6px;color:var(--muted);font-size:18px}
 .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .names button{min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:0 13px}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0}
@@ -257,7 +269,7 @@ function render(){
   const keys = tab === "menu" ? ["all","free","mine"] : ["all","left","free","mine"];
   if(!keys.includes(filter)) filter = "all";
   $("filters").innerHTML = keys.map(k => `<button data-filter="${k}" class="${k === filter ? "on" : ""}" aria-pressed="${k === filter}">${FILTERS[k][0]}${k === "all" ? "" : ` (${here.filter(FILTERS[k][1]).length})`}</button>`).join("");
-  let h = prefs.name ? "" : `<div class="banner"><span>Indique ton prénom pour dire ce que tu apportes.</span><button class="btn go" data-act="name">Mon prénom</button></div>`;
+  let h = prefs.name ? (canInstall() && !prefs.noInstall ? `<div class="banner"><span>Garde le séjour sur ton écran d'accueil.</span><button class="btn go" data-act="install">Comment faire</button><button class="x" data-act="noInstall" aria-label="Masquer">✕</button></div>` : "") : `<div class="banner"><span>Indique ton prénom pour dire ce que tu apportes.</span><button class="btn go" data-act="name">Mon prénom</button></div>`;
   let shown = 0;
   for(const s of secs.filter(s => s.kind === tab)){
     const all = here.filter(i => i.sec === s.id), vis = grouped(all.filter(FILTERS[filter][1]));
@@ -291,6 +303,8 @@ function renderHome(){
   $("view").innerHTML = `<h2 style="margin:6px 2px 4px;font-size:20px">Organiser un séjour</h2>
     <p style="margin:0 2px 14px;color:var(--muted)">Colle ta liste : elle devient une page à partager où chacun dit ce qu'il apporte et coche ce qui est prêt.</p>
     ${trips.map(([id,t]) => `<button class="btn" data-open="${esc(id)}">📂 ${esc(t)}</button>`).join("")}
+    <form id="jf"><label class="lbl" for="jl">Tu as reçu un lien ? Colle-le ici</label><input class="f" id="jl" autocomplete="off" autocapitalize="off" placeholder="https://…#s=sejour-…"><button class="btn">Ouvrir ce séjour</button></form>
+    <h2 style="margin:24px 2px 0;font-size:18px">Créer un séjour</h2>
     <label class="lbl" for="src">Ta liste (titre, rubriques, puis un élément par ligne)</label>
     <textarea class="f" id="src" placeholder="Week-end à la montagne&#10;&#10;Cuisine&#10;- Torchons&#10;- Éponge&#10;&#10;Samedi 5&#10;Midi - pique-nique&#10;Soir - soupe"></textarea>
     <label class="lbl" for="ttl">Nom du séjour</label><input class="f" id="ttl" placeholder="Repris de la première ligne" autocomplete="off">
@@ -301,6 +315,7 @@ function renderHome(){
     $("ttl").placeholder = p.title || "Notre séjour";
     $("pv").textContent = p.secs.length ? `Reconnu : ${plural(c(n("todo")), "élément")} à prévoir dans ${plural(n("todo").length, "rubrique")}, ${plural(c(n("menu")), "ligne")} de menu.` : "";
   };
+  $("jf").onsubmit = e => { e.preventDefault(); const id = tripIn($("jl").value); if(id) load(id); else toast("Lien non reconnu : copie-le en entier"); };
   $("create").onclick = () => create($("src").value, $("ttl").value.trim());
 }
 function create(text, name){
@@ -386,12 +401,48 @@ function openShare(fresh){
   if($("sn")) $("sn").onclick = () => navigator.share({title:title(), text:`${title()} : dis ce que tu apportes`, url:shareUrl()}).catch(() => {});
   $("sc").onclick = async () => { $("sc").textContent = await copy(shareUrl()) ? "✓ Lien copié" : "Copie impossible : sélectionne le lien ci-dessus"; };
 }
+/* ---------- Installation : étapes selon le téléphone et le navigateur ---------- */
+const UA = navigator.userAgent, ANDROID = /Android/.test(UA);
+const INAPP = /FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Snapchat|Line\//.test(UA) || (IOS && !/Safari\//.test(UA));
+const IOS_OTHER = IOS && /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|GSA\//.test(UA);
+const standalone = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const canInstall = () => (IOS || ANDROID) && !standalone();
+let installEvt = null;
+addEventListener("beforeinstallprompt", e => { installEvt = e; });
+const SHARE = `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="carré avec une flèche vers le haut"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></span>`;
+const DOTS = `<span class="ic">⋯</span>`;
+function openInstall(){
+  const add = `<li>Descends dans la liste et touche <b>« Sur l'écran d'accueil »</b><small>Pas visible ? Continue tout en bas, ou touche « En voir plus » / « Plus ».</small></li><li>Touche <b>« Ajouter »</b> en haut à droite<small>Si une option « Ouvrir comme app web » est proposée, laisse-la activée.</small></li>`;
+  const link = `<button class="btn go" id="ic">Copier le lien du séjour</button>`;
+  let intro = "", steps, extra = "";
+  if(INAPP){
+    const nav = IOS ? "Safari" : "Chrome";
+    intro = "Tu es dans le navigateur intégré d'une autre application : l'installation n'y est pas possible.";
+    steps = `<li>Copie le lien avec le bouton ci-dessous</li><li>Ouvre <b>${nav}</b> et colle le lien dans la barre d'adresse</li><li>La suite des étapes s'affiche toute seule</li>`;
+    extra = link;
+  } else if(IOS_OTHER){
+    intro = "Le plus simple est de passer par Safari (la boussole bleue).";
+    steps = `<li>Touche ${SHARE} dans la barre d'adresse, ou dans le menu ${DOTS}</li>` + add;
+    extra = `<p style="margin-top:8px">Tu ne trouves pas ? Copie le lien, ouvre <b>Safari</b> et colle-le dans la barre d'adresse.</p>` + link;
+  } else if(IOS){
+    steps = `<li>Touche ${SHARE} (Partager) dans la barre de Safari<small>Tu ne le vois pas ? Touche d'abord ${DOTS} à côté de l'adresse, tout en bas de l'écran, puis « Partager ». Si la barre a disparu, fais défiler un peu la page.</small></li>` + add;
+    extra = `<p style="margin-top:8px">Toujours pas « Sur l'écran d'accueil » ? Tu es peut-être dans une autre application (WhatsApp, Mail…) : copie le lien, ouvre <b>Safari</b> et colle-le dans la barre d'adresse.</p>` + link;
+  } else if(installEvt){
+    steps = `<li>Touche le bouton ci-dessous, puis confirme</li>`; extra = `<button class="btn go" id="ig">Installer</button>`;
+  } else steps = ANDROID ? `<li>Dans <b>Chrome</b>, touche le menu <span class="ic">⋮</span> en haut à droite</li><li>Touche <b>« Ajouter à l'écran d'accueil »</b> ou « Installer l'application »</li><li>Confirme</li>`
+    : `<li>Ouvre ce lien sur ton téléphone</li><li>Dans la page, touche ⋯ puis <b>« Installer sur l'écran d'accueil »</b></li>`;
+  if(!ANDROID && !IOS) extra = link;
+  sheet(`<h2>📲 Installer sur l'écran d'accueil</h2><p>${intro || "Une icône « Séjour » apparaîtra à côté de tes applications."}</p><ol class="steps">${steps}</ol>${extra}${IOS ? `<p style="margin-top:10px">À la première ouverture depuis l'icône, ton prénom te sera redemandé : c'est normal.</p>` : ""}<p style="margin-top:8px">L'installation est facultative : le lien fonctionne aussi tel quel.</p>`);
+  if($("ic")) $("ic").onclick = async () => { $("ic").textContent = await copy(shareUrl() + "&installer") ? "✓ Lien copié" : "Copie impossible : retrouve le lien dans « Inviter »"; };
+  if($("ig")) $("ig").onclick = async () => { const e = installEvt; installEvt = null; closeSheet(); e.prompt(); };
+}
 function openMenu(){
   sheet(`<h2>${esc(title())}</h2><button class="btn" id="m1">✎ Renommer le séjour</button><button class="btn" id="m2">🙋 Mon prénom : ${esc(prefs.name || "à renseigner")}</button>
-    <button class="btn" id="m3">📋 Copier toute la liste en texte</button><button class="btn" id="m4">🏠 Mes séjours / en créer un autre</button>`);
+    ${standalone() ? "" : `<button class="btn" id="m5">📲 Installer sur l'écran d'accueil</button>`}<button class="btn" id="m3">📋 Copier toute la liste en texte</button><button class="btn" id="m4">🏠 Mes séjours / en créer un autre</button>`);
   $("m1").onclick = () => { sheet(`<h2>Nom du séjour</h2><form id="tf"><input class="f" id="tt" value="${esc(title())}" autocomplete="off" aria-label="Nom du séjour"><button class="btn go">Enregistrer</button></form>`);
     $("tf").onsubmit = e => { e.preventDefault(); const t = $("tt").value.trim(); if(!t) return; closeSheet(); withUndo("Séjour renommé", () => put("meta", "main", {t})); }; };
   $("m2").onclick = () => askName();
+  if($("m5")) $("m5").onclick = openInstall;
   $("m3").onclick = async () => { $("m3").textContent = await copy(toText()) ? "✓ Liste copiée" : "Copie impossible sur ce navigateur"; };
   $("m4").onclick = () => { closeSheet(); goHome(); };
 }
@@ -405,7 +456,7 @@ $("view").addEventListener("change", e => { const id = e.target.dataset.check; i
 $("view").addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
   if(d.who) claim(d.who); else if(d.edit) openItem(d.edit); else if(d.add) openAdd(d.add); else if(d.sec) openSec(d.sec);
-  else if(d.open) load(d.open); else if(d.act === "name") askName(); else if(d.act === "newSec") openSec(null); else if(d.act === "home") goHome();
+  else if(d.open) load(d.open); else if(d.act === "name") askName(); else if(d.act === "install") openInstall(); else if(d.act === "noInstall"){ prefs.noInstall = 1; savePrefs(); render(); } else if(d.act === "newSec") openSec(null); else if(d.act === "home") goHome();
 });
 /* « Je prends » : m'attribue la ligne ; à moi : me retire ; à quelqu'un d'autre : ouvre la fiche. */
 function claim(id){
@@ -461,7 +512,8 @@ document.addEventListener("visibilitychange", () => { if(document.visibilityStat
 addEventListener("online", sync);
 
 /* ---------- Démarrage ---------- */
-const hashTrip = () => { const m = location.hash.match(/[#&]s=(sejour-[A-Za-z0-9_-]{9,33})(?![A-Za-z0-9_-])/); return m ? m[1] : null; };
+const tripIn = t => { const m = t.match(/[#&]s=(sejour-[A-Za-z0-9_-]{9,33})(?![A-Za-z0-9_-])/); return m ? m[1] : null; };
+const hashTrip = () => tripIn(location.hash);
 function load(id){
   if(es){ es.close(); es = null; }
   tripId = id; missing = false; filter = "all"; tab = "todo";
@@ -471,8 +523,10 @@ function load(id){
   status(id ? "Synchro…" : ""); render(); scrollTo(0,0); sync();
 }
 addEventListener("hashchange", () => { const id = hashTrip(); if(id && id !== tripId){ closeSheet(); load(id); } });
+const wantHelp = /&installer\b/.test(location.hash); // lien « …#s=<id>&installer » : ouvre directement l'aide
 if(location.hash.startsWith("#s=") && !hashTrip()){ load(null); toast("Lien incomplet : redemande-le à la personne qui l'a envoyé"); }
 else load(hashTrip() || prefs.last || null);
+if(wantHelp && tripId && !standalone()) openInstall();
 if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js").catch(() => {});
 </script>
 </body>
