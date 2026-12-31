@@ -52,7 +52,7 @@ Journal de passation entre sessions Claude. **À lire en début de session, à m
 
 ## Pièges connus
 - Firebase supprime les tableaux vides et peut renvoyer des tableaux sous forme d'objets → passer par `arr()` / `cleanDoc`.
-- Firebase et jsonblob sont bloqués depuis le bac à sable : tests uniquement avec des routes Playwright mockées (voir `CLAUDE.md`).
+- Firebase est joignable depuis l'environnement cloud « liste-courses » (créé le 2026-12-31), bloqué ailleurs : tests courants avec des routes Playwright mockées (voir `CLAUDE.md`) ; contre la vraie base, seulement sur une liste de test créée puis effacée. PATCH, temps réel et droits vérifiés ainsi pour `sejour/`.
 - iOS zoome sur les champs < 16px.
 - Toute modification hors `touch()` casse la fusion entre appareils.
 
