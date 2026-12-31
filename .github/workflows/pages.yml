@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html sw.js manifest.json icon.svg icon-*.png .nojekyll _site/
+          cp -r sejour _site/sejour
           ls -la _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d5f8a">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Séjour">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Notre séjour</title>
+<style>
+:root{--bg:#f1f5f8;--card:#fff;--ink:#17242e;--muted:#5b6b78;--line:#d8e1e8;--accent:#1d5f8a;--on:#fff;--soft:#e2eef6;--free:#8a4b08;--danger:#b3392c}
+@media (prefers-color-scheme:dark){:root{--bg:#10171d;--card:#18222a;--ink:#e6edf2;--muted:#94a5b2;--line:#2a3843;--accent:#7cbce6;--on:#0d1a24;--soft:#1d3342;--free:#edb26c;--danger:#f08a7e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:90px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+.top{display:flex;align-items:center;gap:8px}
+h1{flex:1;min-width:0;margin:0;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.icon{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;height:44px;padding:0 12px;flex:none}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin:6px 0 8px}
+#sync.err{color:var(--free)}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600}
+.tabs button.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+.filters button{flex:none;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 13px;font-size:14px}
+.filters button.on{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+main{padding:12px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.sh{display:flex;align-items:center;padding-left:14px}
+.sh h2{flex:1;min-width:0;margin:0;font-size:16px;overflow-wrap:anywhere}
+.sh .n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.edit{border:0;background:none;color:var(--muted);width:44px;height:48px;font-size:18px;flex:none}
+.grp{padding:8px 14px 4px;font-size:13px;font-weight:600;color:var(--muted);border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-left:14px;min-height:52px}
+.row label,.row .txt{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:11px 0;overflow-wrap:anywhere}
+.row label{cursor:pointer}
+.row label span,.row .txt span{min-width:0}
+.row input{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;flex:none;border:2px solid var(--muted);border-radius:8px;display:grid;place-items:center}
+.row input:checked{background:var(--accent);border-color:var(--accent)}
+.row input:checked::after{content:"✓";color:var(--on);font-weight:700}
+.row.done label span{text-decoration:line-through;color:var(--muted)}
+.who{flex:none;max-width:34%;min-height:44px;border:0;background:none;padding:0}
+.who span{display:block;border-radius:16px;padding:5px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px dashed var(--muted);color:var(--muted)}
+.who.set span{border:1px solid transparent;background:var(--soft);color:var(--accent);font-weight:600}
+.addrow{width:100%;min-height:46px;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);text-align:left;padding:0 14px;font-weight:600;font-size:15px}
+.empty{text-align:center;color:var(--muted);padding:30px 16px}
+.banner{background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px;font-size:15px}
+.banner span{flex:1}
+.btn{display:block;width:100%;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;margin-top:8px;text-align:left}
+.btn.go{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600;text-align:center}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5}
+.banner .btn{width:auto;margin:0;min-height:44px}
+.f{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px}
+textarea.f{height:230px}
+.lbl{display:block;font-size:14px;color:var(--muted);margin:10px 2px 4px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.names button{min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:0 13px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.sheet{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 6px;font-size:18px}
+.sheet p{margin:0 0 8px;color:var(--muted);font-size:14px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:#1b2730;color:#fff;border-radius:12px;padding:6px 14px;min-height:48px;display:flex;align-items:center;gap:10px;z-index:20}
+#toast span{flex:1}
+#toast button{border:0;background:none;color:#9fd3f3;font-weight:700;min-height:44px}
+</style>
+</head>
+<body>
+<header id="head" hidden><div class="wrap">
+  <div class="top"><h1 id="title"></h1><button class="icon" id="shareBtn">Inviter</button><button class="icon" id="menuBtn" aria-label="Menu">⋯</button></div>
+  <div class="meta"><span id="count"></span><span id="sync" role="status"></span></div>
+  <div class="tabs"><button data-tab="todo">🎒 À prévoir</button><button data-tab="menu">🍽 Menus</button></div>
+  <div class="filters" id="filters"></div>
+</div></header>
+<main class="wrap"><div id="view"></div></main>
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+<div id="toast" role="status" hidden><span id="toastMsg"></span><button id="undo">Annuler</button></div>
+
+<script>
+/* « Notre séjour » : listes partagées pour préparer un séjour à plusieurs (qui apporte quoi, menus).
+   Même base Firebase que l'appli de courses, sous /listes/sejour-<aléatoire> (respecte les règles existantes).
+   Le dépôt est public : aucun contenu réel ici, chaque séjour est créé en collant un texte. */
+const DB_URL = "https://liste-courses-ed5e8-default-rtdb.europe-west1.firebasedatabase.app";
+const POLL_MS = 15000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'").trim();
+const ls = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+};
+let seq = 0;
+const newId = p => p + Date.now().toString(36) + (seq++).toString(36) + Math.random().toString(36).slice(2,6);
+const plural = (n,w) => `${n} ${w}${n>1?"s":""}`;
+
+/* ---------- Modèle ----------
+   doc = {meta:{main:{t}}, secs:{id:{t,kind,o}}, items:{id:{sec,t,g,who,done,o}}}
+   kind "todo" (cases à cocher) ou "menu" ; g = sous-titre ; who = prénom(s).
+   Chaque élément porte u (horodatage) et del ; la modification la plus récente gagne, élément par élément. */
+const KINDS = ["meta","secs","items"];
+const blank = () => ({meta:{}, secs:{}, items:{}});
+const stable = v => v && typeof v === "object" ? "{" + Object.keys(v).sort().map(k => k + ":" + stable(v[k])).join() + "}" : JSON.stringify(v);
+function clean(raw){
+  const d = blank();
+  for(const k of KINDS) for(const [id,x] of Object.entries((raw && raw[k]) || {})) if(x && typeof x === "object") d[k][id] = x;
+  return d;
+}
+const wins = (a,b) => !b || a.u > b.u || (a.u === b.u && stable(a) > stable(b));
+const alive = m => Object.entries(m).filter(([,x]) => !x.del).map(([id,x]) => ({id, ...x})).sort((a,b) => a.o - b.o || (a.id < b.id ? -1 : 1));
+
+let prefs = Object.assign({name:"", trips:{}, last:""}, ls.get("sejour_v1_prefs") || {});
+const savePrefs = () => ls.set("sejour_v1_prefs", prefs);
+const docKey = id => "sejour_v1_doc_" + id;
+let tripId = null, doc = null, tab = "todo", filter = "all", missing = false;
+
+const title = () => (doc && doc.meta.main && doc.meta.main.t) || "Notre séjour";
+function put(kind, id, patch){
+  const old = doc[kind][id] || {};
+  doc[kind][id] = {...old, ...patch, u: Math.max(Date.now(), (old.u||0) + 1)};
+}
+function commit(){
+  ls.set(docKey(tripId), doc);
+  prefs.trips[tripId] = title(); savePrefs();
+  render(); scheduleSync(150);
+}
+/* Annuler : ne revient que sur ce que l'action a changé, avec un horodatage neuf. */
+function withUndo(msg, fn){
+  const before = JSON.parse(JSON.stringify(doc)), trip = tripId;
+  fn(); const after = JSON.parse(JSON.stringify(doc)); commit();
+  toast(msg, () => {
+    if(trip !== tripId) return;
+    for(const k of KINDS) for(const id of Object.keys(after[k])){
+      const o = before[k][id];
+      if(o && stable(o) === stable(after[k][id])) continue;
+      const u = Math.max(Date.now(), doc[k][id].u + 1);
+      doc[k][id] = o ? {...o, u} : {...doc[k][id], del:true, u};
+    }
+    commit();
+  });
+}
+
+/* ---------- Lecture d'un texte collé ---------- */
+const DAY = /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/, NOTE = /^(menus?|repas|autres? idees?|idees?|recettes?)\b/;
+function parse(text){
+  const out = {title:"", secs:[]};
+  const lines = text.split(/\r?\n/).map(l => {
+    const raw = l.trim(), m = raw.match(/^(?:[-–•·*]\s*)?\[\s*([xX✓✔]?)\s*\]\s*|^[-–•·*]\s+/);
+    return {t:(m ? raw.slice(m[0].length) : raw).trim(), bullet:!!m, done:!!(m && m[1])};
+  }).map(l => /^[*_=\-–—]{2,}$/.test(l.t) ? {t:"", bullet:false} : l);
+  const next = i => lines.slice(i+1).find(l => l.t);
+  let cur = null, grp = "", start = true;
+  const section = (t, kind) => { cur = {t:t.replace(/\s*:$/, ""), kind, items:[]}; out.secs.push(cur); grp = ""; };
+  lines.forEach((l,i) => {
+    if(!l.t){ start = true; return; }
+    const first = start, n = norm(l.t); start = false;
+    const lone = first && !(lines[i+1] && lines[i+1].t);
+    if(!l.bullet){
+      if(lone && !out.title && !out.secs.length){ out.title = l.t; return; }
+      if(DAY.test(n)) return section(l.t, "menu");
+      if(first && (!lone || (next(i) && next(i).bullet) || NOTE.test(n))) return section(l.t, NOTE.test(n) ? "menu" : "todo");
+      if(lines[i+1] && lines[i+1].bullet && cur){ grp = l.t.replace(/\s*:$/, ""); return; }
+      grp = "";
+    }
+    if(!cur) section("Divers", "todo");
+    cur.items.push({t:l.t.replace(/[\s,;]+$/, ""), g:grp, done:l.done});
+  });
+  out.secs = out.secs.filter(s => s.items.length);
+  return out;
+}
+function toText(){
+  const items = alive(doc.items);
+  return title() + "\n\n" + alive(doc.secs).map(s => {
+    let g = "";
+    return s.t + "\n" + grouped(items.filter(i => i.sec === s.id)).map(i => {
+      const h = i.g && i.g !== g ? i.g + "\n" : ""; g = i.g || "";
+      return h + `${s.kind === "menu" ? "-" : i.done ? "[x]" : "[ ]"} ${i.t}${i.who ? ` (${i.who})` : ""}`;
+    }).join("\n");
+  }).join("\n\n") + "\n";
+}
+/* éléments sans sous-titre d'abord, puis par sous-titre */
+function grouped(items){
+  const gs = [...new Set(items.map(i => i.g || ""))].sort((a,b) => (a ? 1 : 0) - (b ? 1 : 0));
+  return gs.flatMap(g => items.filter(i => (i.g || "") === g));
+}
+
+/* ---------- Affichage ---------- */
+const ICONS = [[/voiture|route|trajet/,"🚗"],[/neige|ski|montagne/,"⛷️"],[/liter|draps|lit\b/,"🛏"],[/bain|toilette|hygiene/,"🛁"],[/cuisine/,"🍳"],[/petits?.dej|p'tits? dej/,"☕"],[/gouter|snack/,"🍪"],[/epicerie|courses/,"🛒"],[/idee|recette/,"💡"],[/jeu|loisir/,"🎲"],[/pharmac|sante/,"💊"],[/vetement|habit/,"🧥"]];
+const icon = s => s.kind === "menu" && DAY.test(norm(s.t)) ? "📅" : (ICONS.find(([r]) => r.test(norm(s.t))) || [0, s.kind === "menu" ? "🍽" : "📦"])[1];
+const names = w => String(w || "").split(/\s*(?:,|&|\+|\bet\b)\s*/).filter(Boolean);
+const isMine = i => !!prefs.name && names(i.who).some(n => norm(n) === norm(prefs.name));
+const people = () => [...new Map(alive(doc.items).flatMap(i => names(i.who)).concat(prefs.name || []).map(n => [norm(n), n])).values()].sort((a,b) => a.localeCompare(b, "fr"));
+const FILTERS = {all:["Tout", () => true], left:["Reste à faire", i => !i.done], free:["Sans personne", i => !i.who && !i.done], mine:["Pour moi", isMine]};
+
+function render(){
+  $("head").hidden = !doc;
+  document.title = doc ? title() : "Notre séjour";
+  if(!tripId) return renderHome();
+  if(!doc){ $("view").innerHTML = missing ? `<div class="empty"><p>Ce séjour est introuvable. Le lien est peut-être incomplet.</p><button class="btn go" data-act="home">Retour à l'accueil</button></div>` : `<div class="empty">Chargement du séjour…<br><span id="loadErr"></span></div>`; return; }
+  const secs = alive(doc.secs), kindOf = Object.fromEntries(secs.map(s => [s.id, s.kind])), items = alive(doc.items).filter(i => kindOf[i.sec]);
+  const todo = items.filter(i => kindOf[i.sec] === "todo"), here = items.filter(i => kindOf[i.sec] === tab);
+  $("title").textContent = title();
+  $("count").textContent = `${todo.filter(i => i.done).length} / ${todo.length} prêts`;
+  document.querySelectorAll("[data-tab]").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-pressed", b.dataset.tab === tab); });
+  const keys = tab === "menu" ? ["all","free","mine"] : ["all","left","free","mine"];
+  if(!keys.includes(filter)) filter = "all";
+  $("filters").innerHTML = keys.map(k => `<button data-filter="${k}" class="${k === filter ? "on" : ""}" aria-pressed="${k === filter}">${FILTERS[k][0]}${k === "all" ? "" : ` (${here.filter(FILTERS[k][1]).length})`}</button>`).join("");
+  let h = prefs.name ? "" : `<div class="banner"><span>Indique ton prénom pour dire ce que tu apportes.</span><button class="btn go" data-act="name">Mon prénom</button></div>`;
+  let shown = 0;
+  for(const s of secs.filter(s => s.kind === tab)){
+    const all = here.filter(i => i.sec === s.id), vis = grouped(all.filter(FILTERS[filter][1]));
+    if(filter !== "all" && !vis.length) continue;
+    shown++;
+    let g = "";
+    h += `<section class="sec"><div class="sh"><h2>${icon(s)} ${esc(s.t)}</h2>${tab === "todo" ? `<span class="n">${all.filter(i => i.done).length}/${all.length}</span>` : ""}<button class="edit" data-sec="${esc(s.id)}" aria-label="Modifier la rubrique ${esc(s.t)}">✎</button></div>`
+      + vis.map(i => { const gh = i.g && i.g !== g ? `<div class="grp">${esc(i.g)}</div>` : ""; g = i.g || ""; return gh + row(i); }).join("")
+      + (filter === "all" ? `<button class="addrow" data-add="${esc(s.id)}">+ Ajouter</button>` : "") + `</section>`;
+  }
+  if(!shown) h += `<div class="empty">${filter === "mine" ? "Rien à ton nom pour l'instant. Touche « Je prends » sur une ligne." : filter === "all" ? "Aucune rubrique ici pour l'instant." : "Rien ici : tout est réparti."}</div>`;
+  if(filter === "all") h += `<button class="btn" data-act="newSec">➕ Nouvelle rubrique</button>`;
+  $("view").innerHTML = h;
+}
+function row(i){
+  const id = esc(i.id), menu = tab === "menu";
+  let t = esc(i.t);
+  if(menu) t = t.replace(/^(petit[- ]d[ée]jeuner|matin|midi|go[ûu]ter|soir|ap[ée]ro)(\s*[-–:]\s*)/i, "<b>$1</b> · ");
+  return `<div class="row ${!menu && i.done ? "done" : ""}">${menu ? `<div class="txt"><span>${t}</span></div>` : `<label><input type="checkbox" data-check="${id}" ${i.done ? "checked" : ""}><span>${t}</span></label>`}
+    <button class="who ${i.who ? "set" : ""}" data-who="${id}"><span>${i.who ? esc(i.who) : menu ? "Je m'en charge" : "Je prends"}</span></button>
+    <button class="edit" data-edit="${id}" aria-label="Modifier ${esc(i.t)}">✎</button></div>`;
+}
+function renderHome(){
+  const trips = Object.entries(prefs.trips);
+  $("view").innerHTML = `<h1 style="margin:12px 2px 4px">🏔 Organiser un séjour</h1>
+    <p style="margin:0 2px 14px;color:var(--muted)">Colle ta liste : elle devient une page à partager où chacun dit ce qu'il apporte et coche ce qui est prêt.</p>
+    ${trips.map(([id,t]) => `<button class="btn" data-open="${esc(id)}">📂 ${esc(t)}</button>`).join("")}
+    <label class="lbl" for="src">Ta liste (titre, rubriques, puis un élément par ligne)</label>
+    <textarea class="f" id="src" placeholder="Week-end à la montagne&#10;&#10;Cuisine&#10;- Torchons&#10;- Éponge&#10;&#10;Samedi 5&#10;Midi - pique-nique&#10;Soir - soupe"></textarea>
+    <label class="lbl" for="ttl">Nom du séjour</label><input class="f" id="ttl" placeholder="Repris de la première ligne" autocomplete="off">
+    <p id="pv" style="margin:10px 2px;color:var(--muted)" role="status"></p>
+    <button class="btn go" id="create">Créer le séjour</button>`;
+  $("src").oninput = () => {
+    const p = parse($("src").value), n = k => p.secs.filter(s => s.kind === k), c = a => a.reduce((x,s) => x + s.items.length, 0);
+    $("ttl").placeholder = p.title || "Notre séjour";
+    $("pv").textContent = p.secs.length ? `Reconnu : ${plural(c(n("todo")), "élément")} à prévoir dans ${plural(n("todo").length, "rubrique")}, ${plural(c(n("menu")), "ligne")} de menu.` : "";
+  };
+  $("create").onclick = () => create($("src").value, $("ttl").value.trim());
+}
+function create(text, name){
+  const p = parse(text), b = crypto.getRandomValues(new Uint8Array(15));
+  const id = "sejour-" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_");
+  if(!p.secs.length) p.secs = [{t:"À apporter", kind:"todo", items:[]}, {t:"Menus", kind:"menu", items:[]}];
+  tripId = id; doc = blank(); tab = "todo"; filter = "all";
+  put("meta", "main", {t:name || p.title || "Notre séjour"});
+  let o = 0;
+  p.secs.forEach(s => { const sid = newId("s"); put("secs", sid, {t:s.t, kind:s.kind, o:o++});
+    s.items.forEach(i => put("items", newId("i"), {sec:sid, t:i.t, g:i.g, who:"", done:i.done, o:o++})); });
+  history.replaceState(null, "", "#s=" + id); prefs.last = id;
+  commit(); scrollTo(0,0); openShare(true);
+}
+
+/* ---------- Fenêtres (le bouton retour du téléphone les ferme) ---------- */
+const dlg = $("dlg");
+let popPending = false;
+const guarded = () => !!(history.state && history.state.m);
+function sheet(html){
+  $("sheet").innerHTML = html + `<button class="btn" data-close style="text-align:center">Fermer</button>`;
+  if(!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  if(!popPending && !guarded()) history.pushState({m:1}, "");
+}
+function closeSheet(){ if(dlg.open) dlg.close(); }
+dlg.addEventListener("close", () => { if(!dlg.open && guarded() && !popPending){ popPending = true; history.back(); } });
+dlg.addEventListener("click", e => { if(e.target === dlg || e.target.closest("[data-close]")) closeSheet(); });
+addEventListener("popstate", () => {
+  if(popPending){ popPending = false; if(dlg.open && !guarded()) history.pushState({m:1}, ""); return; }
+  closeSheet();
+});
+let undoFn = null, toastT;
+function toast(msg, undo){
+  $("toastMsg").textContent = msg; undoFn = undo || null; $("undo").hidden = !undo; $("toast").hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => $("toast").hidden = true, undo ? 6000 : 2500);
+}
+$("undo").onclick = () => { $("toast").hidden = true; if(undoFn) undoFn(); undoFn = null; };
+
+function askName(then){
+  sheet(`<h2>Ton prénom</h2><p>Il s'affiche à côté de ce que tu prends en charge.</p><form id="nf"><input class="f" id="nm" value="${esc(prefs.name)}" maxlength="30" autocomplete="given-name" aria-label="Ton prénom"><button class="btn go">Valider</button></form>`);
+  $("nm").focus();
+  $("nf").onsubmit = e => { e.preventDefault(); const n = $("nm").value.trim(); if(!n) return $("nm").focus(); prefs.name = n; savePrefs(); closeSheet(); render(); if(then) then(); };
+}
+const secOptions = (want, kind) => alive(doc.secs).filter(s => !kind || s.kind === kind).map(s => `<option value="${esc(s.id)}" ${s.id === want ? "selected" : ""}>${icon(s)} ${esc(s.t)}</option>`).join("");
+function openItem(id){
+  const i = doc.items[id]; if(!i) return;
+  sheet(`<h2>Modifier</h2><form id="ef"><label class="lbl" for="et">Texte</label><input class="f" id="et" value="${esc(i.t)}" autocomplete="off">
+    <label class="lbl" for="ew">Qui s'en occupe ? (plusieurs prénoms possibles, séparés par une virgule)</label><input class="f" id="ew" value="${esc(i.who)}" autocomplete="off" placeholder="Personne pour l'instant">
+    <div class="names">${people().map(n => `<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <label class="lbl" for="es">Rubrique</label><select class="f" id="es">${secOptions(i.sec)}</select>
+    <button class="btn go">Enregistrer</button></form><button class="btn danger" id="ed">Supprimer</button>`);
+  $("sheet").querySelectorAll("[data-name]").forEach(b => b.onclick = () => {
+    const l = names($("ew").value), k = l.findIndex(n => norm(n) === norm(b.dataset.name));
+    if(k < 0) l.push(b.dataset.name); else l.splice(k, 1);
+    $("ew").value = l.join(", ");
+  });
+  $("ef").onsubmit = e => { e.preventDefault(); const p = {t:$("et").value.trim() || i.t, who:names($("ew").value).join(", "), sec:$("es").value}; if(p.sec !== i.sec) p.g = ""; closeSheet(); withUndo("Modifié", () => put("items", id, p)); };
+  $("ed").onclick = () => { closeSheet(); withUndo(`« ${i.t} » supprimé`, () => put("items", id, {del:true})); };
+}
+function openAdd(sec){
+  sheet(`<h2>Ajouter</h2><form id="af"><label class="lbl" for="at">${tab === "menu" ? "Repas ou idée" : "Quoi ?"}</label><input class="f" id="at" autocomplete="off" enterkeyhint="done">
+    <label class="lbl" for="as">Rubrique</label><select class="f" id="as">${secOptions(sec, tab)}</select><button class="btn go">Ajouter</button><p id="am" role="status" style="margin-top:8px"></p></form>`);
+  $("at").focus();
+  $("af").onsubmit = e => { e.preventDefault(); const t = $("at").value.trim(); if(!t) return $("at").focus();
+    put("items", newId("i"), {sec:$("as").value, t, g:"", who:"", done:false, o:Date.now()}); commit();
+    $("am").textContent = `✓ « ${t} » ajouté. Tu peux continuer.`; $("at").value = ""; $("at").focus(); };
+}
+function openSec(id){
+  const s = id ? doc.secs[id] : {t:"", kind:tab}; if(!s) return;
+  const n = id ? alive(doc.items).filter(i => i.sec === id).length : 0;
+  sheet(`<h2>${id ? "Modifier la rubrique" : "Nouvelle rubrique"}</h2><form id="sf"><label class="lbl" for="st">Nom</label><input class="f" id="st" value="${esc(s.t)}" autocomplete="off"><button class="btn go">Enregistrer</button></form>${id ? `<button class="btn danger" id="sd">Supprimer la rubrique${n ? ` et ${n > 1 ? `ses ${n} lignes` : "sa ligne"}` : ""}</button>` : ""}`);
+  if(!id) $("st").focus();
+  $("sf").onsubmit = e => { e.preventDefault(); const t = $("st").value.trim(); if(!t) return $("st").focus(); closeSheet(); withUndo("Rubrique enregistrée", () => put("secs", id || newId("s"), id ? {t} : {t, kind:tab, o:Date.now()})); };
+  if(id) $("sd").onclick = () => { closeSheet(); withUndo("Rubrique supprimée", () => { alive(doc.items).filter(i => i.sec === id).forEach(i => put("items", i.id, {del:true})); put("secs", id, {del:true}); }); };
+}
+const shareUrl = () => location.origin + location.pathname + "#s=" + tripId;
+async function copy(text){ try{ await navigator.clipboard.writeText(text); return true; }catch(e){ return false; } }
+function openShare(fresh){
+  sheet(`<h2>${fresh ? "Séjour créé 🎉" : "Inviter"}</h2><p>Envoie ce lien aux participants. Toute personne qui l'a peut lire et modifier la liste.</p>
+    <input class="f" readonly value="${esc(shareUrl())}" aria-label="Lien du séjour">
+    ${navigator.share ? `<button class="btn go" id="sn">Envoyer le lien</button>` : ""}<button class="btn ${navigator.share ? "" : "go"}" id="sc" style="text-align:center">Copier le lien</button>`);
+  if($("sn")) $("sn").onclick = () => navigator.share({title:title(), text:`${title()} : dis ce que tu apportes`, url:shareUrl()}).catch(() => {});
+  $("sc").onclick = async () => { $("sc").textContent = await copy(shareUrl()) ? "✓ Lien copié" : "Copie impossible : sélectionne le lien ci-dessus"; };
+}
+function openMenu(){
+  sheet(`<h2>${esc(title())}</h2><button class="btn" id="m1">✎ Renommer le séjour</button><button class="btn" id="m2">🙋 Mon prénom : ${esc(prefs.name || "à renseigner")}</button>
+    <button class="btn" id="m3">📋 Copier toute la liste en texte</button><button class="btn" id="m4">🏠 Mes séjours / en créer un autre</button>`);
+  $("m1").onclick = () => { sheet(`<h2>Nom du séjour</h2><form id="tf"><input class="f" id="tt" value="${esc(title())}" autocomplete="off" aria-label="Nom du séjour"><button class="btn go">Enregistrer</button></form>`);
+    $("tf").onsubmit = e => { e.preventDefault(); const t = $("tt").value.trim(); if(!t) return; closeSheet(); withUndo("Séjour renommé", () => put("meta", "main", {t})); }; };
+  $("m2").onclick = () => askName();
+  $("m3").onclick = async () => { $("m3").textContent = await copy(toText()) ? "✓ Liste copiée" : "Copie impossible sur ce navigateur"; };
+  $("m4").onclick = () => { closeSheet(); goHome(); };
+}
+function goHome(){ prefs.last = ""; savePrefs(); load(null); }
+
+$("shareBtn").onclick = () => openShare();
+$("menuBtn").onclick = openMenu;
+document.querySelector(".tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if(b){ tab = b.dataset.tab; render(); scrollTo(0,0); } };
+$("filters").onclick = e => { const b = e.target.closest("[data-filter]"); if(b){ filter = b.dataset.filter; render(); scrollTo(0,0); } };
+$("view").addEventListener("change", e => { const id = e.target.dataset.check; if(id && doc.items[id]){ const v = e.target.checked, t = doc.items[id].t; withUndo(v ? `« ${t} » est prêt` : `« ${t} » n'est plus prêt`, () => put("items", id, {done:v})); } });
+$("view").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
+  if(d.who) claim(d.who); else if(d.edit) openItem(d.edit); else if(d.add) openAdd(d.add); else if(d.sec) openSec(d.sec);
+  else if(d.open) load(d.open); else if(d.act === "name") askName(); else if(d.act === "newSec") openSec(null); else if(d.act === "home") goHome();
+});
+/* « Je prends » : m'attribue la ligne ; à moi : me retire ; à quelqu'un d'autre : ouvre la fiche. */
+function claim(id){
+  const i = doc.items[id]; if(!i) return;
+  if(i.who && !isMine(i)) return openItem(id);
+  if(!prefs.name) return askName(() => claim(id));
+  if(isMine(i)) withUndo(`« ${i.t} » n'est plus à ton nom`, () => put("items", id, {who:names(i.who).filter(n => norm(n) !== norm(prefs.name)).join(", ")}));
+  else withUndo(`« ${i.t} » : c'est pour toi`, () => put("items", id, {who:prefs.name}));
+}
+
+/* ---------- Synchronisation ----------
+   Seuls les éléments modifiés sont envoyés (PATCH multi-chemins) : deux personnes ne s'écrasent pas. */
+let syncing = false, again = false, timer, es = null, esId = null;
+const url = id => DB_URL + "/listes/" + id + ".json";
+function status(t, err){ $("sync").textContent = t; $("sync").classList.toggle("err", !!err); if($("loadErr")) $("loadErr").textContent = err ? t : ""; }
+function scheduleSync(ms){ clearTimeout(timer); timer = setTimeout(sync, ms); }
+async function sync(){
+  if(!tripId || missing) return;
+  if(syncing){ again = true; return; }
+  syncing = true; again = false;
+  const id = tripId;
+  try{
+    const r = await fetch(url(id), {cache:"no-store"});
+    if(!r.ok) throw new Error("serveur " + r.status);
+    const raw = await r.json();
+    if(id !== tripId) return;
+    if(raw === null && !doc){ missing = true; delete prefs.trips[id]; prefs.last = ""; savePrefs(); render(); return; }
+    const remote = clean(raw), send = {}, first = !doc; let changed = first;
+    if(first) doc = blank();
+    for(const k of KINDS){
+      for(const [x,v] of Object.entries(remote[k])) if(wins(v, doc[k][x])){ doc[k][x] = v; changed = true; }
+      for(const [x,v] of Object.entries(doc[k])) if(wins(v, remote[k][x])) send[k + "/" + x] = v;
+    }
+    if(changed){ ls.set(docKey(id), doc); prefs.trips[id] = title(); savePrefs(); render(); }
+    if(Object.keys(send).length){
+      const p = await fetch(url(id), {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify(send)});
+      if(!p.ok) throw new Error("envoi " + p.status);
+    }
+    if(id !== tripId) return;
+    status("À jour"); live();
+  }catch(e){ if(id === tripId) status(navigator.onLine === false ? "Hors ligne : enregistré ici" : "Pas encore envoyé (" + (/fetch|load/i.test(e.message) ? "réseau" : e.message) + ")", true); }
+  finally{ syncing = false; if(again) scheduleSync(100); }
+}
+function live(){
+  if(es && esId === tripId && es.readyState !== 2) return;
+  if(es) es.close();
+  es = null; if(!tripId || !window.EventSource) return;
+  esId = tripId; es = new EventSource(url(tripId));
+  for(const n of ["put","patch"]) es.addEventListener(n, () => scheduleSync(80));
+}
+setInterval(() => { if(document.visibilityState === "visible") sync(); }, POLL_MS);
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") sync(); });
+addEventListener("online", sync);
+
+/* ---------- Démarrage ---------- */
+const hashTrip = () => { const m = location.hash.match(/[#&]s=(sejour-[A-Za-z0-9_-]{9,33})(?![A-Za-z0-9_-])/); return m ? m[1] : null; };
+function load(id){
+  if(es){ es.close(); es = null; }
+  tripId = id; missing = false; filter = "all"; tab = "todo";
+  doc = id && ls.get(docKey(id)) ? clean(ls.get(docKey(id))) : null;
+  history.replaceState(history.state, "", id ? "#s=" + id : location.pathname);
+  if(id){ prefs.last = id; savePrefs(); }
+  status(id ? "Synchro…" : ""); render(); scrollTo(0,0); sync();
+}
+addEventListener("hashchange", () => { const id = hashTrip(); if(id && id !== tripId){ closeSheet(); load(id); } });
+if(location.hash.startsWith("#s=") && !hashTrip()){ load(null); toast("Lien incomplet : redemande-le à la personne qui l'a envoyé"); }
+else load(hashTrip() || prefs.last || null);
+if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js").catch(() => {});
+</script>
+</body>
+</html>

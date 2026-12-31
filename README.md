@@ -15,6 +15,9 @@ Appli web mobile (un seul `index.html`, sans dépendance) publiée sur GitHub Pa
 - 🆕 **Mises à jour** : bandeau « Nouvelle version → Mettre à jour » (penser à changer `APP_VERSION` à chaque mise en ligne)
 - Écran toujours allumé, installable sur l'écran d'accueil
 
+## 🏔 Notre séjour
+https://yogeek.github.io/liste-courses/sejour/ : version simplifiée pour préparer un séjour à plusieurs (dossier `sejour/`). On colle une liste, on partage le lien, chacun dit ce qu'il prend et coche ce qui est prêt ; un onglet pour les menus.
+
 ## Premier lancement
 Écran d'accueil (coller sa liste, liste d'exemple, liste vide, rejoindre via un lien) puis guide en 4 étapes (aussi dans Menu ⋯ → ❓).
 La liste d'exemple est le tableau `EXAMPLE` dans `index.html`.

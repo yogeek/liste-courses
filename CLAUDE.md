@@ -10,6 +10,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Other files: `sw.js` (service worker), `manifest.json` + icons (PWA), `.nojekyll`, `README.md` (user-facing features + the Firebase rules JSON).
 
+**Second app — `sejour/index.html`** ("Notre séjour", trip planning: who brings what + menus). Standalone page with its own code and storage keys (`sejour_v1_*`), same Firebase DB under `/listes/sejour-…`, link `#s=<id>`. `doc = {meta, secs, items}` are **maps keyed by id** (not arrays); change them through `put(kind, id, patch)` then `commit()`/`withUndo`; `sync()` sends only changed elements with a multi-path `PATCH`. `parse()` turns pasted text into sections. No `APP_VERSION` there (network-first SW is enough). `sw.js` is shared: bump `CACHE` if its list changes.
+
 ## Running / testing
 
 - Serve locally: `python3 -m http.server 8765` then open `http://localhost:8765/`.
