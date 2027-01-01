@@ -41,7 +41,22 @@ h1{flex:1;min-width:0;margin:0;font:700 25px/1.12 ui-rounded,"SF Pro Rounded","N
 /* neige : un motif de 240 px qui descend en boucle */
 .flakes{position:absolute;inset:-240px 0 0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='%23fff'%3E%3Ccircle cx='86' cy='42' r='2'/%3E%3Ccircle cx='170' cy='16' r='1'/%3E%3Ccircle cx='214' cy='141' r='1'/%3E%3Ccircle cx='97' cy='153' r='1'/%3E%3Ccircle cx='236' cy='133' r='1.3'/%3E%3Ccircle cx='13' cy='26' r='2'/%3E%3Ccircle cx='111' cy='21' r='1.3'/%3E%3Ccircle cx='27' cy='145' r='2'/%3E%3Ccircle cx='19' cy='215' r='2.4'/%3E%3Ccircle cx='35' cy='61' r='2.4'/%3E%3Ccircle cx='19' cy='151' r='2.4'/%3E%3Ccircle cx='105' cy='16' r='1.3'/%3E%3Ccircle cx='15' cy='146' r='1.3'/%3E%3Ccircle cx='78' cy='111' r='1.3'/%3E%3Ccircle cx='142' cy='34' r='2.4'/%3E%3Ccircle cx='82' cy='147' r='1.3'/%3E%3Ccircle cx='30' cy='152' r='2.4'/%3E%3Ccircle cx='167' cy='52' r='1.6'/%3E%3Ccircle cx='28' cy='144' r='1'/%3E%3Ccircle cx='148' cy='19' r='2.4'/%3E%3Ccircle cx='56' cy='131' r='2.4'/%3E%3Ccircle cx='113' cy='202' r='1.6'/%3E%3Ccircle cx='123' cy='153' r='2'/%3E%3Ccircle cx='96' cy='80' r='1.3'/%3E%3Ccircle cx='207' cy='50' r='1.3'/%3E%3Ccircle cx='24' cy='151' r='1.6'/%3E%3Ccircle cx='138' cy='130' r='1.6'/%3E%3Ccircle cx='190' cy='118' r='1.6'/%3E%3Ccircle cx='159' cy='22' r='1'/%3E%3Ccircle cx='135' cy='111' r='1.3'/%3E%3Ccircle cx='197' cy='91' r='1.3'/%3E%3Ccircle cx='129' cy='111' r='1'/%3E%3Ccircle cx='175' cy='23' r='2.4'/%3E%3Ccircle cx='150' cy='206' r='1.6'/%3E%3C/svg%3E");opacity:.75;animation:snow 16s linear infinite}
 @keyframes snow{to{transform:translateY(240px)}}
-@media (prefers-reduced-motion:reduce){.flakes{animation:none}#skier.on{transition:none}}
+@media (prefers-reduced-motion:reduce){.flakes{animation:none}#skier.on,#mini,#mini i,#mini .sk{transition:none}.hop{animation:none!important}}
+/* à chaque chose prête : petit saut et gerbe de neige */
+.hop{animation:hop .8s ease-out}
+@keyframes hop{0%,100%{transform:none}35%{transform:translateY(-11px) rotate(-14deg)}75%{transform:translateY(1px)}}
+.puff{opacity:0}.hop .puff{animation:puff .8s ease-out}
+@keyframes puff{0%,55%{opacity:0;transform:none}65%{opacity:1}100%{opacity:0;transform:translate(-12px,-7px)}}
+/* piste réduite, accrochée sous les onglets quand le décor n'est plus à l'écran (en absolu : la page ne saute pas) */
+#mini{position:absolute;left:0;right:0;top:100%;height:44px;padding:0 14px;display:flex;align-items:center;gap:12px;background:linear-gradient(var(--sky2),var(--sky3));border-bottom:1px solid var(--line);visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s;pointer-events:none}
+#mini.show{visibility:visible;opacity:1}
+#mini b{font-size:15px;white-space:nowrap}
+#mini .run{position:relative;flex:1;height:44px;margin:0 16px 0 14px}
+#mini .line,#mini i{position:absolute;left:0;top:35px;height:4px;border-radius:2px}
+#mini .line{right:0;background:var(--snowline)}
+#mini i{width:0;background:var(--accent);transition:width .9s cubic-bezier(.3,.1,.2,1)}
+#mini .sk{position:absolute;left:0;top:3px;width:38px;height:36px;margin-left:-19px;overflow:visible;transition:left .9s cubic-bezier(.3,.1,.2,1)}
+#mini .fl{position:absolute;right:-12px;top:13px;width:14px;height:25px}
 #bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 14px 10px}
 .icon{border:0;background:var(--card);border-radius:10px;min-width:44px;height:44px;padding:0 12px;flex:none}
 .meta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--ink);padding-bottom:6px;margin-top:auto}
@@ -121,7 +136,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <path fill="var(--bg)" d="M0 122C70 122 110 134 170 146S300 164 400 164V190H0Z"/>
     <path id="piste" fill="none" stroke="var(--snowline)" stroke-width="2" stroke-dasharray="5 5" d="M22 122C80 124 112 135 170 146S300 164 372 164"/>
     <path stroke="var(--ink)" stroke-width="2" d="M376 165V139"/><path fill="var(--jacket)" d="m377 139 14 5-14 6Z"/>
-    <g id="skier" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--ink)" stroke-width="2.4" d="M-13 0H12q4 0 5-3"/><path stroke="var(--ink)" stroke-width="4" d="m-2-2 5-6-6-5"/><path stroke="var(--jacket)" stroke-width="6" d="m-3-14 6-6"/><path stroke="var(--ink)" stroke-width="1.6" d="m4-17 6 4M10-13-8-5"/><circle cx="7" cy="-25" r="4" fill="var(--jacket)"/></g>
+    <g id="skier"><g class="jump"><g id="skierArt" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--ink)" stroke-width="2.4" d="M-13 0H12q4 0 5-3"/><path stroke="var(--ink)" stroke-width="4" d="m-2-2 5-6-6-5"/><path stroke="var(--jacket)" stroke-width="6" d="m-3-14 6-6"/><path stroke="var(--ink)" stroke-width="1.6" d="m4-17 6 4M10-13-8-5"/><circle cx="7" cy="-25" r="4" fill="var(--jacket)"/></g><g class="puff" fill="var(--cap)" stroke="var(--snowline)" stroke-width=".6"><circle cx="-15" cy="-2" r="2.6"/><circle cx="-20" cy="-5" r="2"/><circle cx="-11" cy="-5" r="1.8"/></g></g></g>
   </svg>
   <div class="flakes" aria-hidden="true"></div>
   <div class="in">
@@ -132,6 +147,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div id="bar" class="wrap" hidden>
   <div class="tabs"><button data-tab="todo">🎿 À prévoir</button><button data-tab="menu">🍲 Menus</button></div>
   <div class="filters" id="filters"></div>
+  <div id="mini" aria-hidden="true"><b id="miniN"></b><div class="run"><span class="line"></span><i></i><svg class="fl" viewBox="0 0 14 25"><path d="M1 0V25" stroke="var(--ink)" stroke-width="2"/><path d="m2 0 12 5-12 5Z" fill="var(--jacket)"/></svg>
+    <svg class="sk" viewBox="-19 -32 38 36"><g class="jump"><use href="#skierArt"/><g class="puff" fill="var(--cap)" stroke="var(--snowline)" stroke-width=".6"><circle cx="-15" cy="-2" r="2.6"/><circle cx="-20" cy="-5" r="2"/><circle cx="-11" cy="-5" r="1.8"/></g></g></svg></div></div>
 </div>
 <main class="wrap"><div id="view"></div></main>
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
@@ -255,7 +272,7 @@ const FILTERS = {all:["Tout", () => true], left:["Reste à faire", i => !i.done]
 function render(){
   $("bar").hidden = !doc;
   document.querySelectorAll(".trip").forEach(b => b.hidden = !doc);
-  if(!doc){ $("title").textContent = "Notre séjour"; $("count").textContent = ""; ski(0); }
+  if(!doc){ $("title").textContent = "Notre séjour"; $("count").textContent = ""; ski(0, 0, 0); }
   document.title = doc ? title() : "Notre séjour";
   if(!tripId) return renderHome();
   if(!doc){ $("view").innerHTML = missing ? `<div class="empty"><p>Ce séjour est introuvable. Le lien est peut-être incomplet.</p><button class="btn go" data-act="home">Retour à l'accueil</button></div>` : `<div class="empty">Chargement du séjour…<br><span id="loadErr"></span></div>`; return; }
@@ -264,7 +281,7 @@ function render(){
   $("title").textContent = title().replace(/(\d)-(?=\d)/g, "$1\u2011"); // « 3-6 » ne se coupe pas
   const nb = todo.filter(i => i.done).length;
   $("count").textContent = todo.length && nb === todo.length ? "Tout est prêt, bonne glisse !" : `${nb} / ${todo.length} prêts`;
-  ski(todo.length ? nb / todo.length : 0);
+  ski(todo.length ? nb / todo.length : 0, nb, todo.length);
   document.querySelectorAll("[data-tab]").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-pressed", b.dataset.tab === tab); });
   const keys = tab === "menu" ? ["all","free","mine"] : ["all","left","free","mine"];
   if(!keys.includes(filter)) filter = "all";
@@ -284,11 +301,17 @@ function render(){
   if(filter === "all") h += `<button class="btn" data-act="newSec">➕ Nouvelle rubrique</button>`;
   $("view").innerHTML = h;
 }
+new IntersectionObserver(([e]) => $("mini").classList.toggle("show", !e.isIntersecting), {rootMargin:"-70px 0px 0px"}).observe(document.querySelector(".hero"));
 /* Le skieur descend la piste à mesure que les choses sont prêtes. */
-function ski(r){
+let skiLast = null; // {trip, nb} du dernier affichage
+function ski(r, nb, n){
   const p = $("piste"), L = p.getTotalLength(), a = p.getPointAtLength(L*r), k = Math.min(L - 4, L*r), b = p.getPointAtLength(k), c = p.getPointAtLength(k + 4);
   requestAnimationFrame(() => $("skier").classList.add("on")); // pas d'animation au premier affichage
   $("skier").style.transform = `translate(${a.x}px,${a.y - 1}px) rotate(${Math.atan2(c.y - b.y, c.x - b.x)}rad)`;
+  $("miniN").textContent = `${nb} / ${n}`;
+  document.querySelector("#mini i").style.width = document.querySelector("#mini .sk").style.left = r*100 + "%";
+  if(skiLast && skiLast.trip === tripId && nb > skiLast.nb) document.querySelectorAll(".jump").forEach(g => { g.classList.remove("hop"); g.getBoundingClientRect(); g.classList.add("hop"); });
+  skiLast = doc ? {trip:tripId, nb} : null;
 }
 function row(i){
   const id = esc(i.id), menu = tab === "menu";
